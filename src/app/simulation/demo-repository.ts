@@ -135,9 +135,18 @@ export function buildDemoRepository(): Repository {
     [feature.name, feature],
   ]);
 
+  const workingFiles = new Map<string, string>([
+    ['README.md', '# project\n\nA tiny demo for the graph engine.\n'],
+    ['src/index.ts', "export const greeting = 'hello, world';\n"],
+    ['src/util.ts', 'export const noop = () => undefined;\n'],
+    ['src/feature.ts', "export const feature = true;\nexport const variant = 'b';\n"],
+  ]);
+
   return {
     ...repo,
     branches,
     head: { mode: 'attached', branchName: 'main' },
+    workingDirectory: { entries: workingFiles },
+    stagingArea: { entries: new Map(workingFiles) },
   };
 }

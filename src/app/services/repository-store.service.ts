@@ -23,10 +23,12 @@ export class RepositoryStore {
   private readonly repositorySignal = signal<Repository>(buildDemoRepository());
   private readonly selectedCommitSignal = signal<ObjectId | null>(null);
   private readonly hoveredCommitSignal = signal<ObjectId | null>(null);
+  private readonly recentlyCreatedSignal = signal<ReadonlySet<ObjectId>>(new Set());
 
   readonly repository = this.repositorySignal.asReadonly();
   readonly selectedCommitId = this.selectedCommitSignal.asReadonly();
   readonly hoveredCommitId = this.hoveredCommitSignal.asReadonly();
+  readonly recentlyCreated = this.recentlyCreatedSignal.asReadonly();
 
   readonly layout = computed<RepositoryLayout>(() =>
     computeLaneLayout(this.repositorySignal()),
@@ -58,8 +60,9 @@ export class RepositoryStore {
     () => this.repositorySignal().operations,
   );
 
-  setRepository(next: Repository): void {
+  setRepository(next: Repository, createdObjects: readonly ObjectId[] = []): void {
     this.repositorySignal.set(next);
+    this.recentlyCreatedSignal.set(new Set(createdObjects));
     const selected = this.selectedCommitSignal();
     if (selected && !next.objects.has(selected)) {
       this.selectedCommitSignal.set(null);
@@ -78,10 +81,12 @@ export class RepositoryStore {
     this.repositorySignal.set(createEmptyRepository());
     this.selectedCommitSignal.set(null);
     this.hoveredCommitSignal.set(null);
+    this.recentlyCreatedSignal.set(new Set());
   }
 
   reseedDemo(): void {
     this.repositorySignal.set(buildDemoRepository());
     this.selectedCommitSignal.set(null);
+    this.recentlyCreatedSignal.set(new Set());
   }
 }

@@ -76,7 +76,7 @@ import { PanZoomDirective } from '../interactions/pan-zoom.directive';
                 [attr.stroke]="laneColor(node.lane)"
                 stroke-opacity="0.18"
                 stroke-width="6"
-                [class.gf-anim-pulse]="isHovered(node.commit.id)"
+                [class.gf-anim-pulse]="isHovered(node.commit.id) || isFresh(node.commit.id)"
               />
               <circle
                 [attr.r]="radius"
@@ -201,6 +201,7 @@ export class GraphViewComponent implements AfterViewInit {
   protected readonly layout = this.store.layout;
   protected readonly selected = this.store.selectedCommitId;
   protected readonly hovered = this.store.hoveredCommitId;
+  protected readonly recentlyCreated = this.store.recentlyCreated;
 
   protected readonly radius = LAYOUT_CONSTANTS.nodeRadius;
   protected readonly laneColor = laneColor;
@@ -232,6 +233,10 @@ export class GraphViewComponent implements AfterViewInit {
 
   protected isHovered(id: ObjectId): boolean {
     return this.hovered() === id;
+  }
+
+  protected isFresh(id: ObjectId): boolean {
+    return this.recentlyCreated().has(id);
   }
 
   protected pathFor(edge: PositionedEdge): string {

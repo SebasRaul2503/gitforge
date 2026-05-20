@@ -1,0 +1,15 @@
+export { gitInit } from './init.operation';
+export { gitAdd, writeFile } from './working-tree.operation';
+export { gitCommit } from './commit.operation';
+export { gitStatus, gitLog } from './inspect.operation';
+export {
+  type OperationOutcome,
+  type OperationResult,
+  type TerminalLine,
+  type TerminalLineKind,
+  ok,
+  error,
+  stdout,
+  stderr,
+  note,
+} from './shared';
