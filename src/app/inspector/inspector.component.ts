@@ -4,7 +4,6 @@ import { shortenId, type ObjectId } from '../models/object-id';
 import { isTreeObject } from '../utils/guards';
 import {
   collectBlobsForCommit,
-  describeFileMode,
   findRefsPointingAt,
   renderCommitRaw,
   renderTreeRaw,
@@ -335,7 +334,6 @@ export class InspectorComponent {
     }
   }
 
-  protected describeFileMode = describeFileMode;
 }
 
 function* enumerateTreeShallow(

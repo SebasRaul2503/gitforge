@@ -91,13 +91,3 @@ export function renderTreeRaw(tree: TreeObject): string {
     .join('\n');
 }
 
-export function describeFileMode(mode: TreeEntry['mode']): string {
-  switch (mode) {
-    case '100644':
-      return 'regular file';
-    case '100755':
-      return 'executable file';
-    case '040000':
-      return 'subdirectory';
-  }
-}

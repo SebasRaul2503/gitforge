@@ -36,6 +36,22 @@ import { PanZoomDirective } from '../interactions/pan-zoom.directive';
         "
       ></div>
 
+      @if (layout().nodes.length === 0) {
+        <div class="absolute inset-0 z-20 flex items-center justify-center">
+          <div class="max-w-sm rounded-md border border-dashed border-surface-line bg-canvas-elevated/80 p-6 text-center shadow-soft backdrop-blur">
+            <p class="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint">empty repository</p>
+            <p class="mt-2 text-[13px] font-semibold tracking-tight text-ink-strong">
+              Nothing committed yet.
+            </p>
+            <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+              Try <span class="font-mono text-accent-200">:write README.md "hello"</span>,
+              then <span class="font-mono text-accent-200">git add README.md</span>,
+              then <span class="font-mono text-accent-200">git commit -m "first"</span>.
+            </p>
+          </div>
+        </div>
+      }
+
       <svg
         gfPanZoom
         #panZoom="gfPanZoom"
@@ -48,6 +64,7 @@ import { PanZoomDirective } from '../interactions/pan-zoom.directive';
         <g [attr.transform]="panZoom.svgTransform()">
           @for (edge of layout().edges; track edge.id) {
             <path
+              class="gf-graph-edge"
               [attr.d]="pathFor(edge)"
               [attr.stroke]="strokeFor(edge)"
               [attr.stroke-dasharray]="edge.kind === 'merge' ? '4 4' : null"
@@ -60,7 +77,7 @@ import { PanZoomDirective } from '../interactions/pan-zoom.directive';
 
           @for (node of layout().nodes; track node.commit.id) {
             <g
-              class="cursor-pointer"
+              class="gf-graph-node cursor-pointer"
               [attr.transform]="'translate(' + node.x + ' ' + node.y + ')'"
               (click)="onSelect(node.commit.id)"
               (pointerenter)="onHover(node.commit.id)"

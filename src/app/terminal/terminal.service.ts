@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { RepositoryStore } from '../services/repository-store.service';
 import { dispatchCommand } from '../simulation/command-dispatcher';
 import type { ObjectId } from '../models';
+import { ToastService } from '../shared/ui/toast.service';
 import type { TerminalEntry } from './terminal-history.types';
 
 let entryCounter = 0;
@@ -29,6 +30,7 @@ const WELCOME_ENTRIES: readonly TerminalEntry[] = [
 @Injectable({ providedIn: 'root' })
 export class TerminalService {
   private readonly store = inject(RepositoryStore);
+  private readonly toasts = inject(ToastService);
 
   private readonly entriesSignal = signal<readonly TerminalEntry[]>(WELCOME_ENTRIES);
   private readonly commandHistorySignal = signal<readonly string[]>([]);
@@ -67,7 +69,11 @@ export class TerminalService {
       if (result.outcome.narrative.length > 0) {
         appended.push({ kind: 'narrative', id: nextId('n'), bullets: result.outcome.narrative });
       }
+      for (const warning of result.outcome.warnings) {
+        this.toasts.push('warning', 'Heads up', warning);
+      }
     } else if (result.kind === 'error' && result.message.length > 0) {
+      this.toasts.push('error', result.message, result.hint);
       const errorEntry: TerminalEntry = result.hint !== undefined
         ? { kind: 'error', id: nextId('e'), message: result.message, hint: result.hint }
         : { kind: 'error', id: nextId('e'), message: result.message };

@@ -10,14 +10,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       role="contentinfo"
     >
       <div class="flex items-center gap-3">
-        <span>v0.1.0 · phase 1 / 13</span>
+        <span>v0.1.0</span>
         <span class="text-ink-faint/60">·</span>
-        <span>foundation ready</span>
+        <span>frontend-only · angular {{ angularVersion }} · signals · standalone</span>
       </div>
       <div class="flex items-center gap-3">
-        <span>frontend-only</span>
+        <span>press <kbd class="rounded-sm border border-surface-line bg-canvas-elevated px-1">?</kbd> for shortcuts</span>
         <span class="text-ink-faint/60">·</span>
-        <span>angular {{ angularVersion }} · signals · standalone</span>
+        <span><kbd class="rounded-sm border border-surface-line bg-canvas-elevated px-1">/</kbd> to focus terminal</span>
       </div>
     </footer>
   `,
