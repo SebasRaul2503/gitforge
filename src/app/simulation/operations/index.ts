@@ -4,6 +4,7 @@ export { gitCommit } from './commit.operation';
 export { gitStatus, gitLog } from './inspect.operation';
 export { listBranches, createBranchAtHead, deleteBranch } from './branch.operation';
 export { gitCheckout, gitCheckoutNewBranch } from './checkout.operation';
+export { gitMerge } from './merge.operation';
 export {
   type OperationOutcome,
   type OperationResult,
