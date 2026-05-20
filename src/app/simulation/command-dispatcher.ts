@@ -2,12 +2,17 @@ import type { Repository } from '../models';
 import { parseCommand, type ParsedCommand } from './command-parser';
 import {
   type OperationResult,
+  createBranchAtHead,
+  deleteBranch,
   error,
   gitAdd,
+  gitCheckout,
+  gitCheckoutNewBranch,
   gitCommit,
   gitInit,
   gitLog,
   gitStatus,
+  listBranches,
   writeFile,
 } from './operations';
 
@@ -58,12 +63,43 @@ function dispatchGit(repo: Repository, sub: string, args: readonly string[]): Op
       return gitStatus(repo);
     case 'log':
       return gitLog(repo);
+    case 'branch':
+      return dispatchBranch(repo, args);
+    case 'checkout':
+    case 'switch':
+      return dispatchCheckout(repo, sub, args);
     default:
       return error(
         `unknown subcommand "git ${sub}"`,
         'commands available in Phase 4: init, add, commit, status, log',
       );
   }
+}
+
+function dispatchBranch(repo: Repository, args: readonly string[]): OperationResult {
+  if (args.length === 0) return listBranches(repo);
+  if (args[0] === '-d' || args[0] === '--delete') {
+    const name = args[1];
+    if (!name) return error('usage: git branch -d <name>');
+    return deleteBranch(repo, name);
+  }
+  const name = args[0];
+  if (!name) return listBranches(repo);
+  return createBranchAtHead(repo, name);
+}
+
+function dispatchCheckout(
+  repo: Repository,
+  command: string,
+  args: readonly string[],
+): OperationResult {
+  if (args.length === 0) return error(`usage: git ${command} <target>`);
+  if (args[0] === '-b' || args[0] === '-c') {
+    const name = args[1];
+    if (!name) return error(`usage: git ${command} ${args[0]} <name>`);
+    return gitCheckoutNewBranch(repo, name);
+  }
+  return gitCheckout(repo, args[0] ?? '');
 }
 
 function dispatchDirective(
@@ -115,13 +151,18 @@ function extractCommitMessage(args: readonly string[]): string | null {
 
 function helpLines() {
   return [
-    { kind: 'stdout' as const, text: 'Phase 4 commands:' },
+    { kind: 'stdout' as const, text: 'GitForge commands:' },
     { kind: 'stdout' as const, text: '  git init                       reset the repository to an empty state' },
     { kind: 'stdout' as const, text: '  :write <path> <content>        write a file into the working directory' },
     { kind: 'stdout' as const, text: '  git add <path> | .             stage one path, or everything' },
     { kind: 'stdout' as const, text: '  git commit -m "<message>"      mint blobs/tree/commit + move HEAD' },
     { kind: 'stdout' as const, text: '  git status                     show working tree / index / HEAD diff' },
     { kind: 'stdout' as const, text: '  git log                        walk ancestors of HEAD' },
+    { kind: 'stdout' as const, text: '  git branch [name]              list branches, or create one at HEAD' },
+    { kind: 'stdout' as const, text: '  git branch -d <name>           delete a branch' },
+    { kind: 'stdout' as const, text: '  git checkout <ref> | <commit>  move HEAD; detaches if a raw commit' },
+    { kind: 'stdout' as const, text: '  git checkout -b <name>         create + switch to a new branch' },
+    { kind: 'stdout' as const, text: '  git switch <ref>               alias for checkout (no detach by default)' },
     { kind: 'stdout' as const, text: '  :help                          show this help' },
   ];
 }
