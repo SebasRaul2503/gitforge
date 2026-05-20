@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { GraphViewComponent } from '../../graph/rendering/graph-view.component';
+import { RepositoryStore } from '../../services/repository-store.service';
 
 @Component({
   selector: 'gf-graph-canvas',
   standalone: true,
+  imports: [GraphViewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full min-h-0' },
   template: `
@@ -17,63 +20,31 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
           <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
             repository graph
           </span>
-          <span class="gf-chip">main</span>
+          @if (currentBranch()) {
+            <span class="gf-chip">
+              <span class="size-1.5 rounded-full bg-accent-300"></span>
+              {{ currentBranch() }}
+            </span>
+          } @else if (head()?.mode === 'detached') {
+            <span class="gf-chip" style="color: #ff5c75; border-color: rgba(255,92,117,0.3)">
+              detached HEAD
+            </span>
+          }
         </div>
         <div class="flex items-center gap-1.5">
-          @for (tool of tools; track tool.id) {
-            <button
-              type="button"
-              class="gf-focus-ring rounded-md border border-surface-line bg-canvas-elevated px-2 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:border-surface-line-strong hover:text-ink-base"
-              [attr.aria-label]="tool.label"
-            >
-              {{ tool.symbol }}
-            </button>
-          }
+          <button
+            type="button"
+            class="gf-focus-ring rounded-md border border-surface-line bg-canvas-elevated px-2 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:border-surface-line-strong hover:text-ink-base"
+            (click)="store.reseedDemo()"
+            aria-label="Reseed demo repository"
+          >
+            reseed demo
+          </button>
         </div>
       </header>
 
-      <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-        <div
-          class="pointer-events-none absolute inset-0 opacity-[0.55]"
-          aria-hidden="true"
-          style="
-            background-image:
-              linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 32px 32px;
-            mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-          "
-        ></div>
-
-        <div class="relative z-10 max-w-md text-center">
-          <div
-            class="mx-auto mb-5 grid size-12 place-items-center rounded-full border border-surface-line bg-canvas-elevated"
-          >
-            <svg viewBox="0 0 24 24" class="size-5 text-accent-300" fill="none">
-              <circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="1.5" />
-              <circle cx="18" cy="6" r="2.6" stroke="currentColor" stroke-width="1.5" />
-              <circle cx="18" cy="18" r="2.6" stroke="currentColor" stroke-width="1.5" />
-              <path
-                d="M8.2 11 L15.8 7 M8.2 13 L15.8 17"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-          <h2 class="text-[15px] font-semibold tracking-tight text-ink-strong">
-            The repository graph will render here.
-          </h2>
-          <p class="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
-            Once the simulation engine lands in Phase 3, this canvas will show commit nodes, branch
-            refs, and the HEAD pointer with smooth, animated transitions.
-          </p>
-          <div class="mt-5 flex items-center justify-center gap-2">
-            <span class="gf-chip">zoom / pan</span>
-            <span class="gf-chip">hover</span>
-            <span class="gf-chip">select</span>
-          </div>
-        </div>
+      <div class="relative min-h-0 flex-1">
+        <gf-graph-view />
       </div>
 
       <footer
@@ -81,21 +52,33 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       >
         <div class="flex items-center gap-3 font-mono text-[11px] text-ink-faint">
           <span>HEAD →</span>
-          <span class="text-ink-muted">—</span>
+          <span class="text-ink-base">{{ headLabel() }}</span>
         </div>
         <div class="flex items-center gap-3 font-mono text-[11px] text-ink-faint">
-          <span>0 commits</span>
+          <span>{{ store.commitCount() }} commits</span>
           <span>·</span>
-          <span>0 branches</span>
+          <span>{{ store.branchCount() }} branches</span>
         </div>
       </footer>
     </section>
   `,
 })
 export class GraphCanvasComponent {
-  protected readonly tools = [
-    { id: 'zoom-in', symbol: '+', label: 'Zoom in' },
-    { id: 'zoom-out', symbol: '−', label: 'Zoom out' },
-    { id: 'fit', symbol: '⤢', label: 'Fit to view' },
-  ] as const;
+  protected readonly store = inject(RepositoryStore);
+  protected readonly head = this.store.headRef;
+
+  protected currentBranch(): string | null {
+    const head = this.head();
+    return head?.mode === 'attached' ? head.branchName : null;
+  }
+
+  protected headLabel(): string {
+    const head = this.head();
+    if (!head) return '∅';
+    const commit = this.store.headCommit();
+    if (head.mode === 'attached') {
+      return commit ? `${head.branchName} → ${commit.id.slice(0, 7)}` : head.branchName;
+    }
+    return commit ? `(detached) ${commit.id.slice(0, 7)}` : '(detached)';
+  }
 }
