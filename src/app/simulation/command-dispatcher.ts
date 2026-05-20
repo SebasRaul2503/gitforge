@@ -12,6 +12,7 @@ import {
   gitInit,
   gitLog,
   gitMerge,
+  gitRebase,
   gitStatus,
   listBranches,
   writeFile,
@@ -73,6 +74,11 @@ function dispatchGit(repo: Repository, sub: string, args: readonly string[]): Op
       const [target] = args;
       if (!target) return error('usage: git merge <branch>');
       return gitMerge(repo, target);
+    }
+    case 'rebase': {
+      const [target] = args;
+      if (!target) return error('usage: git rebase <branch>');
+      return gitRebase(repo, target);
     }
     default:
       return error(
@@ -170,6 +176,7 @@ function helpLines() {
     { kind: 'stdout' as const, text: '  git checkout -b <name>         create + switch to a new branch' },
     { kind: 'stdout' as const, text: '  git switch <ref>               alias for checkout (no detach by default)' },
     { kind: 'stdout' as const, text: '  git merge <branch>             fast-forward or three-way merge into HEAD' },
+    { kind: 'stdout' as const, text: '  git rebase <branch>            replay current commits on top of another ref' },
     { kind: 'stdout' as const, text: '  :help                          show this help' },
   ];
 }
