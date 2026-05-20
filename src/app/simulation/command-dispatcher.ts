@@ -13,7 +13,9 @@ import {
   gitLog,
   gitMerge,
   gitRebase,
+  gitReset,
   gitStatus,
+  type ResetMode,
   listBranches,
   writeFile,
 } from './operations';
@@ -80,12 +82,27 @@ function dispatchGit(repo: Repository, sub: string, args: readonly string[]): Op
       if (!target) return error('usage: git rebase <branch>');
       return gitRebase(repo, target);
     }
+    case 'reset':
+      return dispatchReset(repo, args);
     default:
       return error(
         `unknown subcommand "git ${sub}"`,
         'commands available in Phase 4: init, add, commit, status, log',
       );
   }
+}
+
+function dispatchReset(repo: Repository, args: readonly string[]): OperationResult {
+  let mode: ResetMode = 'mixed';
+  let target: string | null = null;
+  for (const arg of args) {
+    if (arg === '--soft') mode = 'soft';
+    else if (arg === '--mixed') mode = 'mixed';
+    else if (arg === '--hard') mode = 'hard';
+    else if (!arg.startsWith('--')) target = arg;
+  }
+  if (!target) return error('usage: git reset [--soft|--mixed|--hard] <target>');
+  return gitReset(repo, mode, target);
 }
 
 function dispatchBranch(repo: Repository, args: readonly string[]): OperationResult {
@@ -177,6 +194,8 @@ function helpLines() {
     { kind: 'stdout' as const, text: '  git switch <ref>               alias for checkout (no detach by default)' },
     { kind: 'stdout' as const, text: '  git merge <branch>             fast-forward or three-way merge into HEAD' },
     { kind: 'stdout' as const, text: '  git rebase <branch>            replay current commits on top of another ref' },
+    { kind: 'stdout' as const, text: '  git reset [--soft|--mixed|--hard] <target>' },
+    { kind: 'stdout' as const, text: '                                 move HEAD (and branch), optionally rewrite index / working dir' },
     { kind: 'stdout' as const, text: '  :help                          show this help' },
   ];
 }
