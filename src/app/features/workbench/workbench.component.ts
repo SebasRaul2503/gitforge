@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TopNavComponent } from '../../core/layout/top-nav.component';
 import { TerminalPanelComponent } from '../../core/layout/terminal-panel.component';
 import { GraphCanvasComponent } from '../../core/layout/graph-canvas.component';
 import { InspectorPanelComponent } from '../../core/layout/inspector-panel.component';
 import { StatusBarComponent } from '../../core/layout/status-bar.component';
+import { LearnPanelComponent } from '../../education/learn-panel.component';
+import { LearnService } from '../../education/learn.service';
 
 @Component({
   selector: 'gf-workbench',
@@ -13,6 +15,7 @@ import { StatusBarComponent } from '../../core/layout/status-bar.component';
     TerminalPanelComponent,
     GraphCanvasComponent,
     InspectorPanelComponent,
+    LearnPanelComponent,
     StatusBarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +33,11 @@ import { StatusBarComponent } from '../../core/layout/status-bar.component';
         </section>
 
         <aside class="hidden w-[380px] shrink-0 lg:flex">
-          <gf-inspector-panel class="flex-1" />
+          @if (showLearn()) {
+            <gf-learn-panel class="flex-1" />
+          } @else {
+            <gf-inspector-panel class="flex-1" />
+          }
         </aside>
       </main>
 
@@ -38,4 +45,7 @@ import { StatusBarComponent } from '../../core/layout/status-bar.component';
     </div>
   `,
 })
-export class WorkbenchComponent {}
+export class WorkbenchComponent {
+  private readonly learn = inject(LearnService);
+  protected readonly showLearn = computed(() => this.learn.learnMode());
+}
